@@ -10,6 +10,8 @@
 [日记 Demo](https://mindbridge.liangyue.site/demo) ·
 [面试 Demo](https://mindbridge.liangyue.site/interview-demo/zh)
 
+> **状态：已冻结为作品集项目（2026-12-30）。** 下文的代码、评测和实测结果保持最后一次验证时的样子。本地后端从 2026-09-27 起没有再运行，夜间采集任务和各客户端的 MCP 注册都已移除，线上 Demo 在重新部署前无法访问。原因见[为什么冻结](#为什么冻结)。
+
 ## 两分钟面试演示
 
 无需登录，直接打开 **[Companion Loop](https://mindbridge.liangyue.site/interview-demo/zh)**（[English](https://mindbridge.liangyue.site/interview-demo)）：
@@ -58,9 +60,16 @@ MindBridge 为人提供了一组刻意收窄的“Memory Garden”操作：
 
 T1 还会保存每个 turn 对应的 project、git branch 和 tool names。这使系统能从 Postgres 中按完整自然日重建 day card。如果只用一次增量任务刚刚解析到的 turns 生成卡片，夜间任务就会用不完整的增量覆盖完整卡片，让每次重建后的卡片不断缩水。
 
+## 为什么冻结
+
+- **发生了什么。** 这台 Mac 上的 Docker 不再可用。夜间任务在 2026-09-26 和 09-27 两晚启动数据库失败，从 09-28 起记了 90 次 `SKIPPED: Docker is not running`，每次都以 0 退出。三个月里没有任何调度器、监控或人发现，MCP 读取同期一直连接失败。
+- **为什么没人发现。** 跳过被当成成功（`cli/__main__.py`），数据新鲜度只在手动运行 `mindbridge doctor` 时检查。本机约 1,650 个 Claude Code 会话里，MCP 工具一共只被调用 24 次，写入工具一次都没有。日常记忆的角色实际上由会话开始时自动加载的纯文件记忆承担。
+- **要恢复需要做什么。** 用宿主机的 Postgres + pgvector 替代 Docker（读取路径本来就不依赖 Redis）；连续跳过的夜晚算作失败并弹通知；在 MCP 返回里直接提示数据过期，而不是只放在 `doctor` 里。
+- **结论。** 长期有价值的是工程结论：[AGENTS.md](AGENTS.md) 里实测出来的数据陷阱、bge-m3 的中英检索结果，以及语义缓存被实测否决的过程。它们留在这里作为可复现记录；日常记忆改由文件方案承担。
+
 ## 当前实现状态
 
-前端、日志摄取、记忆服务和本地抽取闭环已经完成。由于数据库和模型只运行在一台 Mac 上，线上部署仍展示 sample data；页面会明确标记 sample 状态，不会把样例伪装成真实数据。
+以下状态描述的是冻结（2026-12-30）之前的实现情况：「已完成」指当时实现并跑通过，现在都没有在运行。前端、日志摄取、记忆服务和本地抽取闭环在冻结前已经完成。由于数据库和模型只运行在一台 Mac 上，线上部署展示 sample data；页面会明确标记 sample 状态，不会把样例伪装成真实数据。
 
 | 模块 | 状态 |
 | --- | --- |
@@ -89,6 +98,8 @@ Path A 首先生成可复现的**规则型** day card，包括计数、工具统
 默认 embedder 是**确定性的 hashing fallback**：离线、无需 key、只基于词法。它只负责让整个技术栈在任何环境中启动，并让机械测试能够运行；它不是语义模型，评测代码也拒绝发布在它之上测得的 retrieval-quality 数字。
 
 ## 后端快速启动
+
+需要 Docker。最后一次完整跑通是 2026 年 9 月。
 
 ```bash
 cp .env.example .env
