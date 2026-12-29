@@ -6,7 +6,7 @@ A reflective AI companion powered by a transparent temporal Memory Core. Instead
 
 Parsing, storage, and local MLX extraction stay on the user's Mac; hosted extraction is an explicit opt-in for generating training data. The public [Companion Loop](https://mindbridge.liangyue.site/interview-demo) ([中文](https://mindbridge.liangyue.site/interview-demo/zh)) is a deterministic synthetic demo with no login required and does not connect to Cassie's private store.
 
-> **Status: frozen as a portfolio project (2026-12-30).** The code, evals and measured results below are kept as they were last verified. The local backend has not run since 2026-09-27, the nightly ingest job and MCP registrations have been removed, and the hosted demo is offline until it is redeployed. See [Why it was frozen](#why-it-was-frozen).
+> **Status: frozen as a portfolio project (2026-12-30).** The code, evals and measured results below are kept as they were last verified. The local backend has not run since 2026-09-27, and the nightly ingest job and MCP registrations have been removed. The hosted site still works: the Companion Loop is synthetic, and the Diary shows labelled sample data. See [Why it was frozen](#why-it-was-frozen).
 
 ## Architecture: two capture paths, three memory tiers
 
@@ -55,7 +55,7 @@ Frozen on 2026-12-30. "Built" means the component was implemented and ran end to
 
 | Component | Status |
 | --- | --- |
-| Landing page (`/`), Diary (`/demo` with live/sample source banner), Companion Loop (`/interview-demo`) | Built; hosted demo offline until redeployed |
+| Landing page (`/`), Diary (`/demo` with live/sample source banner), Companion Loop (`/interview-demo`) | Built; hosted, Diary on labelled sample data |
 | `api/` FastAPI three-tier store, decay retrieval, cosine dedup, Memory Garden | Built |
 | `mcp_server/` stdio server (`get_daily_review`, T2/T3 reads, confirmed writes, Pattern Candidates) | Built; unregistered from clients |
 | `ingest/` Claude Code + Codex CLI readers, launchd scheduler, Night Shift Postgres/Redis/Celery worker | Built and ran locally until 2026-09-27; schedule removed |

@@ -1,0 +1,25 @@
+# The hosted site is the Next.js frontend only. Keep the Python backend,
+# local data and secrets out of the upload. Leading slashes anchor each rule
+# to the repo root, so app/api (the Next.js routes) is not caught by /api/.
+.env
+.env.*
+!.env.example
+/.venv/
+/backups/
+/train/
+/api/
+/cli/
+/ingest/
+/extract/
+/mcp_server/
+/scripts/
+/tests/
+/dist/
+/.vinext/
+/.wrangler/
+/.claude/
+/.playwright-cli/
+/draft_*/
+# app/Landing.tsx imports evals/results.json; everything else in evals/ stays local.
+/evals/*
+!/evals/results.json
